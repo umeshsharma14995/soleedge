@@ -36284,7 +36284,7 @@ const NAV_LINKS = [
   "NEW ARRIVALS",
   "SNEAKERS",
   "APPAREL",
-  "BRANDS",
+  // "BRANDS",
   "SALE"
 ];
 function formatPrice(cents) {
@@ -36855,7 +36855,7 @@ function Footer() {
           "New Arrivals",
           "Sneakers",
           "Apparel",
-          "Brands",
+          // "Brands",
           "Sale",
           "Collaborations"
         ].map((l) => /* @__PURE__ */ jsxRuntimeExports.jsx("li", { children: /* @__PURE__ */ jsxRuntimeExports.jsx(
@@ -36874,7 +36874,8 @@ function Footer() {
           "Shipping & Returns",
           "FAQ",
           "Contact Us",
-          "Track Order"
+          "Track Order",
+          "About"
         ].map((l) => /* @__PURE__ */ jsxRuntimeExports.jsx("li", { children: /* @__PURE__ */ jsxRuntimeExports.jsx(
           "a",
           {

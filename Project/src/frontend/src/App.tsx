@@ -1,7 +1,6 @@
-import { Toaster } from "@/components/ui/sonner";
+import { Link } from '@tanstack/react-router';
 import {
   ChevronRight,
-  Heart,
   Instagram,
   Menu,
   Minus,
@@ -12,121 +11,27 @@ import {
   X,
 } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
-import { useRef, useState } from "react";
+import { useState } from "react";
 import { toast } from "sonner";
-import type { Collection, Product } from "./backend.d";
 import {
   useAddToCart,
-  useAllCollections,
   useCart,
   useFeaturedProducts,
   useSubscribeNewsletter,
 } from "./hooks/useQueries";
 
-// ─── Static fallback data ───────────────────────────────────────────────────
-
-const STATIC_PRODUCTS = [
-  {
-    id: BigInt(1),
-    name: "Air Phantom Pro",
-    price: BigInt(14999),
-    isFeatured: true,
-    isNew: true,
-    category: "sneakers" as any,
-    image: "/assets/generated/product-1.dim_600x600.jpg",
-  },
-  {
-    id: BigInt(2),
-    name: "Urban High-Top Elite",
-    price: BigInt(18999),
-    isFeatured: true,
-    isNew: false,
-    category: "sneakers" as any,
-    image: "/assets/generated/product-2.dim_600x600.jpg",
-  },
-  {
-    id: BigInt(3),
-    name: "Campus Low Terrain",
-    price: BigInt(12999),
-    isFeatured: true,
-    isNew: false,
-    category: "sneakers" as any,
-    image: "/assets/generated/product-3.dim_600x600.jpg",
-  },
-  {
-    id: BigInt(4),
-    name: "RetroChunk 2000",
-    price: BigInt(15999),
-    isFeatured: true,
-    isNew: true,
-    category: "sneakers" as any,
-    image: "/assets/generated/product-4.dim_600x600.jpg",
-  },
-];
-
-const PRODUCT_IMAGES: Record<number, string> = {
-  1: "/assets/generated/product-1.dim_600x600.jpg",
-  2: "/assets/generated/product-2.dim_600x600.jpg",
-  3: "/assets/generated/product-3.dim_600x600.jpg",
-  4: "/assets/generated/product-4.dim_600x600.jpg",
-};
-
-const STATIC_COLLECTIONS = [
-  {
-    id: BigInt(1),
-    name: "SNEAKER DROPS",
-    tag: "newSeason" as any,
-    description: "New season footwear arrivals",
-    image: "/assets/generated/collection-sneakers.dim_700x500.jpg",
-    tagLabel: "NEW SEASON",
-  },
-  {
-    id: BigInt(2),
-    name: "APPAREL",
-    tag: "bestseller" as any,
-    description: "Top-selling streetwear collection",
-    image: "/assets/generated/collection-apparel.dim_700x500.jpg",
-    tagLabel: "BESTSELLER",
-  },
-  {
-    id: BigInt(3),
-    name: "NEW ARRIVALS",
-    tag: "other" as any,
-    description: "Just dropped — be first",
-    image: "/assets/generated/collection-new.dim_700x500.jpg",
-    tagLabel: "JUST IN",
-  },
-];
-
-const SOCIAL_IMAGES = [
-  "/assets/generated/product-1.dim_600x600.jpg",
-  "/assets/generated/product-3.dim_600x600.jpg",
-  "/assets/generated/product-4.dim_600x600.jpg",
-];
-
-const NAV_LINKS = [
-  "HOME",
-  "SHOP",
-  "NEW ARRIVALS",
-  "SNEAKERS",
-  "APPAREL",
-  "BRANDS",
-  "SALE",
-];
-
 function formatPrice(cents: bigint): string {
   return `$${(Number(cents) / 100).toFixed(2)}`;
 }
 
-function getProductImage(p: Product, idx: number): string {
-  return PRODUCT_IMAGES[Number(p.id)] || PRODUCT_IMAGES[(idx % 4) + 1];
-}
-
-function getTagLabel(tag: any): string {
-  if (tag === "newSeason" || tag?.newSeason !== undefined) return "NEW SEASON";
-  if (tag === "bestseller" || tag?.bestseller !== undefined)
-    return "BESTSELLER";
-  return "JUST IN";
+function getProductImage(p: any, idx: number): string {
+  const images = [
+    "/assets/generated/product-1.dim_600x600.jpg",
+    "/assets/generated/product-2.dim_600x600.jpg",
+    "/assets/generated/product-3.dim_600x600.jpg",
+    "/assets/generated/product-4.dim_600x600.jpg",
+  ];
+  return images[Number(p.id) - 1] || images[idx % 4];
 }
 
 // ─── CartDrawer ──────────────────────────────────────────────────────────────
@@ -136,7 +41,7 @@ interface CartDrawerProps {
   onClose: () => void;
 }
 
-function CartDrawer({ open, onClose }: CartDrawerProps) {
+export function CartDrawer({ open, onClose }: CartDrawerProps) {
   const { data: cartItems = [] } = useCart();
   return (
     <AnimatePresence>
@@ -233,12 +138,19 @@ function CartDrawer({ open, onClose }: CartDrawerProps) {
 
 // ─── Header ──────────────────────────────────────────────────────────────────
 
+const NAV_LINKS = ["HOME", "NEW ARRIVALS", "SNEAKERS", "APPAREL", "SALE"];
+
+function getLinkTo(link: string): string {
+  if (link === 'HOME') return '/';
+  return '/';
+}
+
 interface HeaderProps {
   cartCount: number;
   onCartOpen: () => void;
 }
 
-function Header({ cartCount, onCartOpen }: HeaderProps) {
+export function Header({ cartCount, onCartOpen }: HeaderProps) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   return (
@@ -257,14 +169,14 @@ function Header({ cartCount, onCartOpen }: HeaderProps) {
           aria-label="Main navigation"
         >
           {NAV_LINKS.map((link) => (
-            <a
+            <Link
               key={link}
-              href="/"
+              to={getLinkTo(link)}
               className="text-[11px] font-semibold uppercase tracking-[0.12em] text-white/80 hover:text-white transition-colors"
               data-ocid="nav.link"
             >
               {link}
-            </a>
+            </Link>
           ))}
         </nav>
 
@@ -285,13 +197,6 @@ function Header({ cartCount, onCartOpen }: HeaderProps) {
             data-ocid="nav.link"
           >
             <User size={18} />
-          </button>
-          <button
-            type="button"
-            className="text-white/80 hover:text-white transition-colors hidden sm:block"
-            aria-label="Wishlist"
-          >
-            <Heart size={18} />
           </button>
           <button
             type="button"
@@ -331,13 +236,13 @@ function Header({ cartCount, onCartOpen }: HeaderProps) {
           >
             <nav className="flex flex-col px-6 py-4 gap-3">
               {NAV_LINKS.map((link) => (
-                <a
+                <Link
                   key={link}
-                  href="/"
+                  to={getLinkTo(link)}
                   className="text-[12px] font-semibold uppercase tracking-[0.12em] text-white/80 hover:text-white transition-colors py-1"
                 >
                   {link}
-                </a>
+                </Link>
               ))}
             </nav>
           </motion.div>
@@ -405,75 +310,6 @@ function Hero() {
   );
 }
 
-// ─── Featured Collections ─────────────────────────────────────────────────────
-
-interface CollectionWithImage {
-  id: bigint;
-  name: string;
-  tag: any;
-  description: string;
-  image: string;
-  tagLabel: string;
-}
-
-function FeaturedCollections({
-  collections,
-}: { collections: CollectionWithImage[] }) {
-  return (
-    <section className="py-16 max-w-[1200px] mx-auto px-6">
-      <div className="flex items-center justify-between mb-8">
-        <h2 className="text-xl font-black uppercase tracking-[0.15em]">
-          FEATURED COLLECTIONS
-        </h2>
-        <a
-          href="/"
-          className="text-xs font-semibold uppercase tracking-wider text-muted-foreground hover:text-foreground transition-colors flex items-center gap-1"
-        >
-          VIEW ALL <ChevronRight size={14} />
-        </a>
-      </div>
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        {collections.map((col, i) => (
-          <motion.div
-            key={String(col.id)}
-            className="relative overflow-hidden cursor-pointer group"
-            style={{ height: 380 }}
-            initial={{ opacity: 0, y: 30 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ delay: i * 0.1, duration: 0.5 }}
-            data-ocid={`collections.item.${i + 1}`}
-          >
-            <img
-              src={col.image}
-              alt={col.name}
-              className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
-              loading="lazy"
-            />
-            <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
-            <div className="absolute top-4 left-4">
-              <span className="bg-white text-[#111111] text-[9px] font-black uppercase tracking-[0.15em] px-2 py-1">
-                {col.tagLabel}
-              </span>
-            </div>
-            <div className="absolute bottom-0 left-0 right-0 p-6">
-              <h3 className="text-white text-lg font-black uppercase tracking-[0.12em] mb-3">
-                {col.name}
-              </h3>
-              <a
-                href="/"
-                className="text-white text-[11px] font-bold uppercase tracking-[0.15em] flex items-center gap-1 hover:gap-2 transition-all"
-              >
-                SHOP NOW <ChevronRight size={12} />
-              </a>
-            </div>
-          </motion.div>
-        ))}
-      </div>
-    </section>
-  );
-}
-
 // ─── Product Card ─────────────────────────────────────────────────────────────
 
 interface ProductCardProps {
@@ -519,12 +355,6 @@ function ProductCard({
             NEW
           </span>
         )}
-        <button
-          type="button"
-          className="absolute top-3 right-3 p-2 bg-white/80 hover:bg-white transition-colors rounded-full"
-        >
-          <Heart size={14} className="text-[#111111]" />
-        </button>
         <div className="absolute bottom-0 left-0 right-0 translate-y-full group-hover:translate-y-0 transition-transform duration-300">
           <button
             type="button"
@@ -560,7 +390,7 @@ function PopularReleases() {
       ? backendProducts
           .slice(0, 4)
           .map((p, i) => ({ ...p, image: getProductImage(p, i) }))
-      : STATIC_PRODUCTS;
+      : [];
 
   const handleAddToCart = (id: bigint) => {
     addToCart(id, {
@@ -568,6 +398,8 @@ function PopularReleases() {
       onError: () => toast.error("Failed to add to cart"),
     });
   };
+
+  if (products.length === 0 && !isLoading) return null;
 
   return (
     <div className="flex-1">
@@ -656,53 +488,9 @@ function BrandStory() {
   );
 }
 
-// ─── Social Section ───────────────────────────────────────────────────────────
-
-function SocialSection() {
-  return (
-    <section className="bg-[#f2f2f2] py-16">
-      <div className="max-w-[1200px] mx-auto px-6">
-        <div className="flex items-center justify-center gap-2 mb-8">
-          <Instagram size={18} className="text-[#111111]" />
-          <h2 className="text-sm font-black uppercase tracking-[0.2em]">
-            FOLLOW @SOLEDGE_OFFICIAL
-          </h2>
-        </div>
-        <div className="grid grid-cols-3 gap-4">
-          {SOCIAL_IMAGES.map((img, i) => (
-            <motion.div
-              key={img}
-              className="relative overflow-hidden cursor-pointer group"
-              style={{ aspectRatio: "1/1" }}
-              initial={{ opacity: 0, scale: 0.95 }}
-              whileInView={{ opacity: 1, scale: 1 }}
-              viewport={{ once: true }}
-              transition={{ delay: i * 0.1, duration: 0.4 }}
-              data-ocid={`social.item.${i + 1}`}
-            >
-              <img
-                src={img}
-                alt={`SOLEDGE social post ${i + 1}`}
-                className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-                loading="lazy"
-              />
-              <div className="absolute inset-0 bg-black/0 group-hover:bg-black/30 transition-colors duration-300 flex items-center justify-center">
-                <Instagram
-                  size={24}
-                  className="text-white opacity-0 group-hover:opacity-100 transition-opacity duration-300"
-                />
-              </div>
-            </motion.div>
-          ))}
-        </div>
-      </div>
-    </section>
-  );
-}
-
 // ─── Footer ───────────────────────────────────────────────────────────────────
 
-function Footer() {
+export function Footer() {
   const [email, setEmail] = useState("");
   const [subscribed, setSubscribed] = useState(false);
   const { mutate: subscribe, isPending } = useSubscribeNewsletter();
@@ -747,15 +535,11 @@ function Footer() {
 
           {/* Shop */}
           <div>
-            <h4 className="text-[11px] font-black uppercase tracking-[0.2em] mb-4">
-              SHOP
-            </h4>
             <ul className="space-y-2">
               {[
                 "New Arrivals",
                 "Sneakers",
                 "Apparel",
-                "Brands",
                 "Sale",
                 "Collaborations",
               ].map((l) => (
@@ -793,6 +577,14 @@ function Footer() {
                   </a>
                 </li>
               ))}
+              <li>
+                <Link
+                  to="/about"
+                  className="text-[12px] text-white/50 hover:text-white transition-colors uppercase tracking-wide"
+                >
+                  About
+                </Link>
+              </li>
             </ul>
           </div>
 
@@ -861,21 +653,11 @@ function Footer() {
   );
 }
 
-// ─── App ──────────────────────────────────────────────────────────────────────
+// ─── Home ────────────────────────────────────────────────────────────────────
 
-export default function App() {
+export function Home() {
   const [cartOpen, setCartOpen] = useState(false);
   const { data: cartItems = [] } = useCart();
-  const { data: backendCollections } = useAllCollections();
-
-  const collections: CollectionWithImage[] =
-    backendCollections && backendCollections.length > 0
-      ? backendCollections.slice(0, 3).map((c: Collection, i: number) => ({
-          ...c,
-          image: STATIC_COLLECTIONS[i]?.image || STATIC_COLLECTIONS[0].image,
-          tagLabel: getTagLabel(c.tag),
-        }))
-      : STATIC_COLLECTIONS;
 
   const cartCount = cartItems.reduce(
     (acc, item) => acc + Number(item.quantity),
@@ -883,12 +665,8 @@ export default function App() {
   );
 
   return (
-    <div className="min-h-screen bg-background">
-      <Toaster position="top-right" />
-      <Header cartCount={cartCount} onCartOpen={() => setCartOpen(true)} />
-      <CartDrawer open={cartOpen} onClose={() => setCartOpen(false)} />
-
-      <main>
+    <main>
+      <div className="min-h-screen bg-background">
         {/* Hero */}
         <Hero />
 
@@ -900,9 +678,6 @@ export default function App() {
           </p>
         </div>
 
-        {/* Featured Collections */}
-        <FeaturedCollections collections={collections} />
-
         {/* Popular Releases + Brand Story */}
         <section className="bg-[#f9f9f9] py-16">
           <div className="max-w-[1200px] mx-auto px-6 flex flex-col lg:flex-row gap-10">
@@ -910,12 +685,7 @@ export default function App() {
             <BrandStory />
           </div>
         </section>
-
-        {/* Social */}
-        <SocialSection />
-      </main>
-
-      <Footer />
-    </div>
+      </div>
+    </main>
   );
 }
